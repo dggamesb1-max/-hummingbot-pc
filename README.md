@@ -44,8 +44,9 @@
 
 ```powershell
 cd hummingbot-pc端
-copy defaults.example.json defaults.json
-# 按需编辑 defaults.json（备份站 / Fernet / Gateway 等）
+# 程序实际读取 config\defaults.json；示例已默认指向备份站 ingest
+copy config\defaults.example.json config\defaults.json
+# 再填写 bakIngestToken / custodyFernetKey（勿把真实令牌提交到 Git）
 npm install
 npm start
 ```
@@ -86,7 +87,8 @@ npm run dist    # portable（体积大，首次解压慢）
 | `renderer/` | 界面 |
 | `src/core/` | 交易所客户端、策略引擎、纸面盘、Gateway |
 | `scripts/` | Gateway / 打包辅助脚本 |
-| `defaults.example.json` | 配置模板（复制为 `defaults.json`） |
+| `config/defaults.example.json` | 配置模板（复制为 `config/defaults.json`；默认 bakUrl 已指向备份站） |
+| `defaults.example.json` | 同上（根目录副本，便于查看） |
 
 `vendor/`、`node_modules/`、`release/` 等大体积产物不入库，请本地安装或脚本生成。
 
