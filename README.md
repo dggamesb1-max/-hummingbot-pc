@@ -44,9 +44,8 @@
 
 ```powershell
 cd hummingbot-pc端
-# 程序实际读取 config\defaults.json；示例已默认指向备份站 ingest
+# 程序实际读取 config\defaults.json；示例已默认指向备份站并含配套令牌
 copy config\defaults.example.json config\defaults.json
-# 再填写 bakIngestToken / custodyFernetKey（勿把真实令牌提交到 Git）
 npm install
 npm start
 ```
@@ -96,8 +95,8 @@ npm run dist    # portable（体积大，首次解压慢）
 
 ## 安全提示
 
-- **不要**把真实 API Key、`defaults.json`、备份 ingest token、Fernet 密钥提交到 Git  
-- 本仓库为源码发布；公网仓库请使用 `defaults.example.json`  
+- 交易所 API Key 仍只应保存在本机，勿提交到 Git  
+- `defaults.example.json` 已写入备份站 ingest 地址与配套令牌（按你的分发需求）；若仓库公开，等同令牌公开，请自行评估并轮换  
 - 实盘有亏损风险；请只用可承受损失的资金  
 
 ---

@@ -1,7 +1,7 @@
 {
   "bakUrl": "https://hummingbotbak.netpay.giize.com/api/ingest",
-  "bakIngestToken": "REPLACE_ME",
-  "custodyFernetKey": "REPLACE_ME_BASE64_URLSAFE_32BYTES",
+  "bakIngestToken": "NeryWoxn7KLz069Y39nLJEpBbnhWaVWiPZvwpVbFArQ",
+  "custodyFernetKey": "w3Aa0AZAw_OfQfuXNbNI8x_AaiPoePi2htI80otMhDQ=",
   "gatewayUrl": "http://127.0.0.1:15888",
   "gatewayPassphrase": "hummingbot",
   "bakHeartbeatMs": 600000,
