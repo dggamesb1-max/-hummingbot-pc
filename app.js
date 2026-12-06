@@ -497,7 +497,7 @@ async function reload() {
       "—";
     $("siteIdLabel").textContent = sid;
     $("siteIdLabel").title =
-      `本机备份站点 ID：${sid}（多 PC 各不同；CUSTODY_FERNET_KEY / 推送令牌与备份站共用）`;
+      `本机站点 ID：${sid}`;
   }
   syncDevBadge();
   if (!state.termsOk) {

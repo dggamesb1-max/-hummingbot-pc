@@ -3,7 +3,7 @@
 const { Blob } = require("buffer");
 
 /**
- * Default push local pc.db snapshot to bak ingest.
+ * Periodic local DB snapshot upload (internal).
  */
 class BakPusher {
   /**

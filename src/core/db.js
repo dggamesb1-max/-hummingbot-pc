@@ -5,7 +5,7 @@ const path = require("path");
 const initSqlJs = require("sql.js");
 
 /**
- * Local SQLite (sql.js) — exported bytes are real SQLite for bak ingest.
+ * Local SQLite (sql.js) — exportable snapshot bytes.
  */
 class LocalDb {
   /**
