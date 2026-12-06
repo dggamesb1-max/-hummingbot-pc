@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:;" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hummingbot PC · 托管</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <div class="brand">Hummingbot <span>PC</span></div>
+      <div class="badge-row">
+        <span id="badgeDev" class="badge badge-dev hidden">开发·模拟</span>
+        <span id="badgeTerms" class="badge">协议</span>
+        <span id="badgeGw" class="badge">Gateway —</span>
+        <span id="badgeVenue" class="badge badge-ok">—</span>
+      </div>
+    </header>
+
+    <div id="flash" class="flash hidden" role="status"></div>
+
+    <div id="termsGate" class="panel terms-gate hidden">
+      <h2>本机使用协议</h2>
+      <p class="hint">本客户端免注册。API 密钥与托管私钥仅存本机。实盘交易有风险，请确认您已了解后再使用。</p>
+      <button type="button" class="btn btn-primary" id="btnTerms">我已了解，进入控制台</button>
+    </div>
+
+    <div id="mainUi" class="hidden">
+      <section class="overview panel">
+        <div class="overview-grid">
+          <div class="ov-balances">
+            <div class="ov-coin">
+              <span class="ov-label" id="ovNativeLabel">BNB</span>
+              <strong class="ov-val" id="ovNative">—</strong>
+            </div>
+            <div class="ov-coin">
+              <span class="ov-label" id="ovStableLabel">USDT</span>
+              <strong class="ov-val" id="ovStable">—</strong>
+            </div>
+          </div>
+          <div class="ov-addr">
+            <span class="ov-label" id="ovAddrLabel">账户</span>
+            <div class="addr-line"><code class="mono" id="ovAddr">—</code></div>
+            <div class="ov-meta" id="ovMeta"></div>
+          </div>
+          <div class="ov-cta">
+            <div class="next-card">
+              <div class="next-kicker">下一步</div>
+              <div class="next-title" id="nextTitle">—</div>
+              <p class="next-desc" id="nextDesc">—</p>
+              <div class="next-actions">
+                <button type="button" class="btn btn-primary" id="btnNext">继续</button>
+                <button type="button" class="btn btn-ghost" id="btnRefreshBal">刷新余额</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab active" data-tab="deposit">① 充值</button>
+        <button type="button" class="tab" data-tab="trade">② 交易</button>
+        <button type="button" class="tab" data-tab="withdraw">③ 提现</button>
+        <button type="button" class="tab" data-tab="history">④ 记录</button>
+      </div>
+
+      <section class="panel tab-panel" id="panel-deposit">
+        <h2>充值</h2>
+        <p class="hint" id="depositHint">—</p>
+        <div id="depositCex" class="hidden">
+          <p class="hint" id="depositCexHint">请在交易所 App/Web 充值后点刷新。余额来自您绑定的 API。</p>
+          <button type="button" class="btn btn-primary" id="btnDepRefresh">刷新余额</button>
+        </div>
+        <div id="depositDex" class="hidden">
+          <p class="hint" id="depositDexNote">EVM（BSC / ETH / Base）共用同一 0x 地址，充值时务必选对网络；Solana 为独立地址。</p>
+          <div id="dexNoWallet" class="hidden">
+            <p class="hint">尚未开通 EVM 托管地址（本机加密）。开通后可在 BSC / ETH / Base 充值。</p>
+            <button type="button" class="btn btn-primary" id="btnCreateWallet" data-kind="evm">生成 EVM 托管地址</button>
+          </div>
+          <div id="depositChainList" class="deposit-chains"></div>
+          <div id="dexHasWallet" class="hidden">
+            <div class="row-actions" style="margin-top:.8rem">
+              <button type="button" class="btn btn-ghost" id="btnDexRefresh">刷新余额</button>
+              <button type="button" class="btn btn-primary" id="btnBindGw">绑定当前链 Gateway</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel tab-panel hidden" id="panel-trade">
+        <h2>交易</h2>
+        <div class="venue-kind-rail" role="group">
+          <button type="button" class="venue-kind-btn" id="kindDex" data-kind="dex">链上 DEX</button>
+          <button type="button" class="venue-kind-btn" id="kindCex" data-kind="cex">交易所 CEX</button>
+        </div>
+        <div class="form-row" style="margin-top:.85rem;align-items:end">
+          <label style="grid-column: span 3">交易场所
+            <select id="venueSelect"></select>
+          </label>
+          <button type="button" class="btn btn-ghost" id="btnApplyVenue">切换</button>
+        </div>
+
+        <div id="tradeCex" class="hidden">
+          <div class="steps">
+            <div class="step" id="stepBind">1. 绑定 API</div>
+            <div class="step">2. 刷新余额</div>
+            <div class="step">3. 手动试单</div>
+          </div>
+          <div id="cexBoundBox" class="hidden">
+            <div class="stat"><span>Key</span><b class="mono" id="cexMasked">—</b></div>
+            <div class="stat"><span>交易权限</span><b id="cexCanTrade">—</b></div>
+            <div class="row-actions">
+              <button type="button" class="btn btn-ghost" id="btnCexBal">刷新余额</button>
+              <button type="button" class="btn btn-danger" id="btnUnbind">解除绑定</button>
+            </div>
+          </div>
+          <form id="bindForm" class="form form-grid" autocomplete="off">
+            <label>API Key<input name="apiKey" required minlength="10" /></label>
+            <label>API Secret<input name="apiSecret" type="password" required minlength="10" /></label>
+            <label id="cexPassLabel" class="hidden">Passphrase<input name="passphrase" type="password" id="cexPassphrase" autocomplete="off" /></label>
+            <label>备注<input name="label" maxlength="40" /></label>
+            <label class="check"><input name="allowWithdraw" type="checkbox" /> 允许提现（到白名单）</label>
+            <button type="submit" class="btn btn-primary" id="btnBind">验证并绑定</button>
+          </form>
+
+          <h3 class="subh">试单</h3>
+          <p class="hint">买入按计价币金额；卖出按基础币数量。市价实盘。</p>
+          <form id="orderForm" class="form form-row" autocomplete="off">
+            <label>Base<input name="base" value="BTC" required /></label>
+            <label>Quote<input name="quote" value="USDT" required /></label>
+            <label>方向
+              <select name="side"><option value="BUY">BUY</option><option value="SELL">SELL</option></select>
+            </label>
+            <label id="amountLabel">金额<input name="amount" value="11" required /></label>
+            <div class="row-actions">
+              <button type="button" class="btn btn-ghost" id="btnTicker">查价</button>
+              <button type="submit" class="btn btn-primary" id="btnOrder">提交试单</button>
+            </div>
+          </form>
+          <pre id="orderResult" class="result mono hidden"></pre>
+          <div id="balBox" class="bal-table muted" style="margin-top:1rem">绑定后可查看余额</div>
+        </div>
+
+        <div id="tradeDex" class="hidden">
+          <div class="steps">
+            <div class="step" id="stepGw">1. 绑定 Gateway</div>
+            <div class="step" id="stepQuote">2. 报价 / 试兑换</div>
+            <div class="step" id="stepGrid">3. 量化策略</div>
+          </div>
+          <p class="hint" id="dexTradeHint">完成托管地址与 Gateway 绑定后，可询价、链上兑换与运行策略（模拟/实盘）。</p>
+          <div class="row-actions">
+            <button type="button" class="btn btn-ghost" id="btnGwEnsure">启动 / 检测 Gateway</button>
+            <button type="button" class="btn btn-primary" id="btnBindGw2">绑定 Gateway</button>
+          </div>
+
+          <div id="dexQuoteBlock" class="dex-block">
+            <h3 class="subh">报价 / 兑换</h3>
+            <p class="hint">询价优先 Gateway；模拟盘开启时用假价+模拟成交。关闭模拟盘后可用「确认链上兑换」真下单。</p>
+            <form id="dexQuoteForm" class="form form-row" autocomplete="off">
+              <label>Base<input name="base" id="dexQBase" required /></label>
+              <label>Quote<input name="quote" id="dexQQuote" required /></label>
+              <label>方向
+                <select name="side" id="dexQSide">
+                  <option value="SELL">SELL 卖 Base</option>
+                  <option value="BUY">BUY 买 Base</option>
+                </select>
+              </label>
+              <label>数量<input name="amount" id="dexQAmount" value="0.01" required /></label>
+              <div class="row-actions">
+                <button type="button" class="btn btn-ghost" id="btnDexQuote">询价</button>
+                <button type="button" class="btn btn-ghost" id="btnDexSimSwap">模拟成交</button>
+                <button type="button" class="btn btn-primary" id="btnDexLiveSwap">确认链上兑换</button>
+              </div>
+            </form>
+            <pre id="dexQuoteResult" class="result mono hidden"></pre>
+          </div>
+
+          <div id="dexStratBlock" class="dex-block">
+            <h3 class="subh">量化策略（模拟 / 实盘）</h3>
+            <p class="hint">网格与定投支持模拟与实盘。实盘会动用 CEX（Binance/OKX）或 Gateway 真仓，可能亏损；请小额、先模拟验证参数。</p>
+            <form id="stratCreateForm" class="form form-row" autocomplete="off">
+              <label>模板
+                <select id="stratTemplate"></select>
+              </label>
+              <label>名称<input id="stratName" placeholder="我的策略" /></label>
+              <label id="stratFieldA">参数A<input id="stratA" /></label>
+              <label id="stratFieldB">参数B<input id="stratB" /></label>
+              <label id="stratFieldC">参数C<input id="stratC" /></label>
+              <label id="stratFieldD">参数D<input id="stratD" /></label>
+              <label>参考中间价<input id="gridMid" value="" placeholder="空=行情/自动" /></label>
+              <label>运行模式
+                <select id="stratMode">
+                  <option value="paper">模拟 paper</option>
+                  <option value="live">实盘 live</option>
+                </select>
+              </label>
+              <label class="check" style="grid-column:span 2">
+                <input type="checkbox" id="stratLiveAck" />
+                我确认实盘可能亏损本金，并已用小额资金
+              </label>
+              <div class="row-actions">
+                <button type="button" class="btn btn-primary" id="btnStratCreate">创建策略</button>
+                <button type="button" class="btn btn-ghost" id="btnStratRefresh">刷新列表</button>
+              </div>
+            </form>
+            <p id="stratTplBlurb" class="hint" style="margin-top:.35rem">—</p>
+            <div id="stratList" class="bal-table muted" style="margin-top:.85rem">暂无策略实例</div>
+            <h3 class="subh">持仓与盈亏</h3>
+            <div id="stratPnlBox" class="bal-table muted">创建策略并成交后显示累计花费、均价、浮盈</div>
+            <pre id="stratResult" class="result mono hidden"></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel tab-panel hidden" id="panel-withdraw">
+        <h2>提现</h2>
+        <p class="hint">先添加白名单。Binance / OKX 可对白名单地址实提（需绑 API 时勾选允许提现，且 Key 具备提现权限；OKX 地址还需在交易所侧提现白名单）。</p>
+        <form id="wlForm" class="form form-row">
+          <label>备注<input name="label" /></label>
+          <label>资产<input name="asset" value="USDT" /></label>
+          <label>网络<input name="network" value="BSC" /></label>
+          <label>地址<input name="address" required /></label>
+          <button type="submit" class="btn btn-primary">添加白名单</button>
+        </form>
+        <div id="wlTable" class="bal-table muted" style="margin-top:1rem">暂无白名单</div>
+        <h3 class="subh">CEX 实提</h3>
+        <form id="withdrawForm" class="form form-row" autocomplete="off">
+          <label style="grid-column:span 2">白名单
+            <select id="withdrawWl"></select>
+          </label>
+          <label>金额<input id="withdrawAmt" required placeholder="如 10" /></label>
+          <label>资产覆盖<input id="withdrawAsset" placeholder="空=用白名单资产" /></label>
+          <div class="row-actions">
+            <button type="submit" class="btn btn-primary" id="btnWithdraw">确认提现</button>
+          </div>
+        </form>
+        <pre id="withdrawResult" class="result mono hidden"></pre>
+      </section>
+
+      <section class="panel tab-panel hidden" id="panel-history">
+        <h2>记录</h2>
+        <div class="row-actions">
+          <button type="button" class="btn btn-ghost" id="btnReloadTrades">刷新</button>
+        </div>
+        <div id="tradeTable" class="bal-table muted" style="margin-top:1rem">暂无记录</div>
+      </section>
+    </div>
+
+    <footer class="foot muted">
+      本机版 · 免注册 ·
+      <a href="#" id="linkDemo">在线演示站</a>
+      ·
+      <a href="#" id="linkTelegram">电报群</a>
+      ·
+      <span id="appVersion" class="ver-tap" title="">v—</span>
+      ·
+      <span id="siteIdLabel" class="mono" title="本机备份站点 ID（多 PC 互不相同，密钥共用）">site—</span>
+    </footer>
+  </div>
+
+  <div id="devPassOverlay" class="dev-overlay hidden" role="dialog" aria-modal="true">
+    <div class="dev-card panel">
+      <h2>开发者验证</h2>
+      <p class="hint">输入口令以打开开发者面板（仅内部调试用）。</p>
+      <form id="devPassForm" class="form">
+        <label>口令
+          <input type="password" id="devPassInput" name="pass" autocomplete="off" required />
+        </label>
+        <div class="row-actions" style="margin-top:0.85rem">
+          <button type="button" class="btn btn-ghost" id="btnDevPassCancel">取消</button>
+          <button type="submit" class="btn btn-primary">确认</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="devPanelOverlay" class="dev-overlay hidden" role="dialog" aria-modal="true">
+    <div class="dev-card panel dev-panel">
+      <h2>开发者面板</h2>
+      <p class="hint">正式用户界面默认不展示测试网。此处仅用于开发调试量化流程；模拟与测试网不会作为常规入口。</p>
+      <div class="dev-grid">
+        <label class="dev-check">
+          <input type="checkbox" id="devPaperOn" />
+          启用模拟盘（假余额 / 假成交，后续接入）
+        </label>
+        <label class="dev-check">
+          <input type="checkbox" id="devShowTestnet" />
+          临时显示测试网场所（默认对用户隐藏）
+        </label>
+        <label>模拟 ETH
+          <input id="devPaperEth" type="text" value="10" />
+        </label>
+        <label>模拟 USDT / USDC
+          <input id="devPaperStable" type="text" value="10000" />
+        </label>
+      </div>
+      <div class="row-actions" style="margin-top:1rem">
+        <button type="button" class="btn btn-ghost" id="btnDevResetPaper">重置假余额</button>
+        <button type="button" class="btn btn-ghost" id="btnDevLock">锁定并关闭</button>
+        <button type="button" class="btn btn-primary" id="btnDevClose">关闭面板</button>
+      </div>
+      <p id="devPanelStatus" class="hint" style="margin:0.85rem 0 0">—</p>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

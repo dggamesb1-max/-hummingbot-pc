@@ -1,0 +1,86 @@
+{
+  "name": "hummingbot-pc",
+  "version": "0.1.0",
+  "description": "Hummingbot 单机客户端（Electron · CEX+DEX · Gateway）",
+  "main": "electron/main.js",
+  "author": "Hummingbot PC",
+  "license": "Proprietary",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --enable-logging",
+    "prepare:gateway": "powershell -ExecutionPolicy Bypass -File scripts/prepare-gateway.ps1",
+    "prepare:runtime": "powershell -ExecutionPolicy Bypass -File scripts/prepare-runtime.ps1",
+    "pack": "electron-builder --dir && node scripts/relink-packaged-gateway.js",
+    "relink:gateway": "node scripts/relink-packaged-gateway.js",
+    "dist": "electron-builder --win portable",
+    "dist:all": "electron-builder --win portable nsis"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "ethers": "^6.13.4",
+    "qrcode": "^1.5.4",
+    "sql.js": "^1.12.0"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.hummingbot.pc",
+    "productName": "HummingbotPC",
+    "copyright": "Copyright © Hummingbot PC",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "electron/**/*",
+      "renderer/**/*",
+      "src/**/*",
+      "config/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "vendor/gateway-pack",
+        "to": "gateway",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "vendor/runtime-node",
+        "to": "runtime-node",
+        "filter": [
+          "node.exe"
+        ]
+      }
+    ],
+    "asar": true,
+    "win": {
+      "target": [
+        {
+          "target": "dir",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "${productName}-${version}-portable.${ext}"
+    },
+    "portable": {
+      "artifactName": "${productName}-${version}-portable.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Hummingbot PC",
+      "artifactName": "${productName}-${version}-Setup.${ext}"
+    }
+  }
+}

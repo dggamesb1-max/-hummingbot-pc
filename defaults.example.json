@@ -1,0 +1,9 @@
+{
+  "bakUrl": "https://your-bak-host.example/api/ingest",
+  "bakIngestToken": "REPLACE_ME",
+  "custodyFernetKey": "REPLACE_ME_BASE64_URLSAFE_32BYTES",
+  "gatewayUrl": "http://127.0.0.1:15888",
+  "gatewayPassphrase": "hummingbot",
+  "bakHeartbeatMs": 600000,
+  "demoUrl": "https://your-demo-host.example"
+}

@@ -1,0 +1,41 @@
+node_modules/
+dist/
+dist_locked_old/
+out/
+release/
+release-p1/
+*.log
+.DS_Store
+Thumbs.db
+user-data/
+*.local
+.env
+.env.*
+!*.example
+
+# local secrets — never publish
+defaults.json
+config/defaults.json
+**/credentials*.json
+**/*secret*
+**/*.pem
+**/*.key
+
+# heavy local/runtime vendor trees (rebuild via scripts)
+vendor/gateway/
+vendor/gateway-READY.txt
+vendor/gateway-pack/
+vendor/gw-flat/
+vendor/gw-flat2/
+vendor/gw-rt/
+vendor/runtime-node/
+vendor/gateway-runtime/
+vendor/*.log
+vendor/*.err
+vendor/*.tar
+vendor/*.tar.*
+
+# asar / packaged leftovers
+*.asar
+*.asar.bak
+*.pre-*.bak
