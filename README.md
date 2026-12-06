@@ -25,11 +25,10 @@
 - 成交流水、现金/已实现盈亏、健康页（挂单本地 vs 交易所）
 - 日耐久台账、Telegram 告警（`/stop` `/status`）
 - **一键运维导出包**（summary + fills CSV + ledger）
-- 平仓优先按 **交易所可用 Base** 同步后再市价减仓
+- 平仓优先按 **交易所可用 Base** 核对后再市价减仓
 
-### 本机与备份
-- 密钥本机保存（DPAPI + 可选 Fernet）
-- 可选同步备份站（需自备 ingest；仓库不附带真实令牌）
+### 本机安全
+- API 密钥与托管私钥保存在本机
 
 ---
 
@@ -44,7 +43,6 @@
 
 ```powershell
 cd hummingbot-pc端
-# 程序实际读取 config\defaults.json；示例已默认指向备份站并含配套令牌
 copy config\defaults.example.json config\defaults.json
 npm install
 npm start
@@ -86,8 +84,8 @@ npm run dist    # portable（体积大，首次解压慢）
 | `renderer/` | 界面 |
 | `src/core/` | 交易所客户端、策略引擎、纸面盘、Gateway |
 | `scripts/` | Gateway / 打包辅助脚本 |
-| `config/defaults.example.json` | 配置模板（复制为 `config/defaults.json`；默认 bakUrl 已指向备份站） |
-| `defaults.example.json` | 同上（根目录副本，便于查看） |
+| `config/defaults.example.json` | 配置模板（复制为 `config/defaults.json`） |
+| `defaults.example.json` | 同上（根目录副本） |
 
 `vendor/`、`node_modules/`、`release/` 等大体积产物不入库，请本地安装或脚本生成。
 
@@ -95,8 +93,7 @@ npm run dist    # portable（体积大，首次解压慢）
 
 ## 安全提示
 
-- 交易所 API Key 仍只应保存在本机，勿提交到 Git  
-- `defaults.example.json` 已写入备份站 ingest 地址与配套令牌（按你的分发需求）；若仓库公开，等同令牌公开，请自行评估并轮换  
+- 交易所 API Key 与托管私钥仅存本机，勿外传  
 - 实盘有亏损风险；请只用可承受损失的资金  
 
 ---
